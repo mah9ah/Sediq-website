@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sediqullah Ghani — Full Stack Developer & ML Engineer, CS Student at UVA" />
+  <title>Sediqullah Ghani | Portfolio</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ═══ CUSTOM CURSOR ═══ -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-dot" id="cursor-dot"></div>
+
+  <!-- ═══ NAVIGATION ═══ -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#hero" class="nav-logo">SG<span class="logo-dot">.</span></a>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#about"      class="nav-link" data-label="About">About</a></li>
+        <li><a href="#projects"   class="nav-link" data-label="Projects">Projects</a></li>
+        <li><a href="#skills"     class="nav-link" data-label="Skills">Skills</a></li>
+        <li><a href="#experience" class="nav-link" data-label="Experience">Experience</a></li>
+        <li><a href="#contact"    class="nav-link" data-label="Contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme" title="Toggle light/dark mode">
+          <!-- Moon (dark mode icon) -->
+          <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <!-- Sun (light mode icon) -->
+          <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══ HERO ═══ -->
+  <section class="hero" id="hero">
+    <canvas id="three-canvas"></canvas>
+
+    <div class="hero-overlay">
+      <div class="hero-content">
+        <div class="hero-badge reveal-up">
+          <span class="status-dot"></span>
+          Available for opportunities
+        </div>
+
+        <h1 class="hero-title reveal-up" style="--delay:.1s">
+          <span class="hi-line">Hi, I'm</span>
+          <span class="name-line">Sediqullah<br>Ghani</span>
+        </h1>
+
+        <div class="hero-subtitle reveal-up" style="--delay:.2s">
+          <span id="typewriter"></span><span class="type-cursor">|</span>
+        </div>
+
+        <p class="hero-desc reveal-up" style="--delay:.3s">
+          CS Student at <strong>University of Virginia</strong> &middot; Builder &middot; Creator &middot; Problem Solver
+        </p>
+
+        <div class="hero-cta reveal-up" style="--delay:.4s">
+          <a href="#projects" class="btn btn-primary magnetic">
+            <span>View My Work</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#contact" class="btn btn-outline magnetic">
+            <span>Let's Talk</span>
+          </a>
+        </div>
+
+        <div class="hero-stats reveal-up" style="--delay:.5s">
+          <div class="stat-item">
+            <span class="stat-num" data-target="3.6" data-decimals="1">0</span>
+            <span class="stat-label">GPA / 4.0</span>
+          </div>
+          <div class="stat-sep"></div>
+          <div class="stat-item">
+            <span class="stat-num" data-target="4" data-decimals="0">0</span><span class="stat-plus">+</span>
+            <span class="stat-label">Projects</span>
+          </div>
+          <div class="stat-sep"></div>
+          <div class="stat-item">
+            <span class="stat-num" data-target="12" data-decimals="0">0</span><span class="stat-plus">+</span>
+            <span class="stat-label">Technologies</span>
+          </div>
+        </div>
+
+        <div class="hero-socials reveal-up" style="--delay:.6s">
+          <a href="https://github.com/mah9ah" target="_blank" rel="noopener" class="social-link" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          </a>
+          <a href="https://linkedin.com/in/sediqghani" target="_blank" rel="noopener" class="social-link" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </a>
+          <a href="mailto:sediq.ghani@gmail.com" class="social-link" aria-label="Email">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-indicator">
+      <span class="scroll-text">Scroll</span>
+      <div class="scroll-line"><div class="scroll-ball"></div></div>
+    </div>
+  </section>
+
+  <!-- ═══ ABOUT ═══ -->
+  <section class="section about-section" id="about">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Get to know me</span>
+        <h2 class="section-title">About <span class="grad">Me</span></h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-visual reveal-left">
+          <div class="avatar-wrap">
+            <div class="avatar-3d">
+              <div class="avatar-initials">SG</div>
+              <div class="orbit orbit-1"></div>
+              <div class="orbit orbit-2"></div>
+              <div class="orbit orbit-3"></div>
+              <div class="orbit-dot"></div>
+            </div>
+            <div class="avatar-glow"></div>
+          </div>
+
+          <div class="info-cards">
+            <div class="info-card glass-card">
+              <span class="info-icon">🎓</span>
+              <div>
+                <div class="info-title">University of Virginia</div>
+                <div class="info-sub">B.A. Computer Science &amp; Data Science Minor</div>
+              </div>
+            </div>
+            <div class="info-card glass-card">
+              <span class="info-icon">📍</span>
+              <div>
+                <div class="info-title">Sterling, Virginia</div>
+                <div class="info-sub">U.S. Citizen</div>
+              </div>
+            </div>
+            <div class="info-card glass-card">
+              <span class="info-icon">🎯</span>
+              <div>
+                <div class="info-title">Graduating May 2026</div>
+                <div class="info-sub">GPA: 3.6 / 4.0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-text-col reveal-right">
+          <p class="about-intro">
+            Hey! I'm <strong>Sediqullah Ghani</strong>, a passionate Computer Science student at the
+            University of Virginia with a knack for building intelligent, scalable applications
+            that solve real-world problems.
+          </p>
+          <p class="about-body">
+            From AI-powered platforms and machine learning pipelines to interactive data dashboards
+            and mobile apps — I love the full spectrum of software development. I thrive at the
+            intersection of clean engineering and creative problem-solving.
+          </p>
+          <p class="about-body">
+            I've worked as an IT professional managing 100+ workstations, built products used by
+            real users, and trained ML models achieving 85–90% accuracy. I'm always pushing to
+            ship impactful, polished software.
+          </p>
+
+          <div class="coursework">
+            <h4>Relevant Coursework</h4>
+            <div class="course-pills">
+              <span>Data Structures &amp; Algorithms</span>
+              <span>Software Development</span>
+              <span>Artificial Intelligence</span>
+              <span>Machine Learning</span>
+              <span>Database Systems</span>
+              <span>Communication with Data</span>
+            </div>
+          </div>
+
+          <div class="about-cta-row">
+            <a href="https://linkedin.com/in/sediqghani" target="_blank" class="btn btn-primary magnetic">LinkedIn</a>
+            <a href="https://github.com/mah9ah" target="_blank" class="btn btn-outline magnetic">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ PROJECTS ═══ -->
+  <section class="section projects-section" id="projects">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">What I've built</span>
+        <h2 class="section-title">Featured <span class="grad">Projects</span></h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="projects-grid">
+
+        <!-- PrepPath -->
+        <div class="project-card reveal-up" style="--delay:0s" data-color="cyan">
+          <div class="card-glow"></div>
+          <div class="card-top">
+            <div class="card-icon cyan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+            </div>
+            <div class="card-links">
+              <a href="https://interview-prep-yekrhkukg-sediq-projects.vercel.app/sign-in" target="_blank" rel="noopener" class="card-link" title="Live Demo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                Live
+              </a>
+            </div>
+          </div>
+          <h3 class="card-title">PrepPath</h3>
+          <p class="card-desc">AI-powered interview preparation platform with real-time voice AI and personalized feedback. Validated by 20+ beta users with configurable workflows.</p>
+          <div class="card-tech">
+            <span>React</span><span>TypeScript</span><span>Firebase</span><span>VAPI</span><span>Gemini API</span>
+          </div>
+        </div>
+
+        <!-- MLB Hall of Fame -->
+        <div class="project-card reveal-up" style="--delay:.1s" data-color="purple">
+          <div class="card-glow"></div>
+          <div class="card-top">
+            <div class="card-icon purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
+            </div>
+            <div class="card-links">
+              <a href="https://docs.google.com/presentation/d/1uFS9yviM2muWpjTmTgsG0vhA8LZWBmkBFkn_LV1L3ag/edit" target="_blank" rel="noopener" class="card-link" title="View Presentation">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                View
+              </a>
+            </div>
+          </div>
+          <h3 class="card-title">MLB Hall of Fame Predictor</h3>
+          <p class="card-desc">Machine learning pipeline achieving 85–90% accuracy predicting MLB Hall of Fame inductees. Performance improved 12% through iterative QA and hyperparameter tuning.</p>
+          <div class="card-tech">
+            <span>Python</span><span>Scikit-Learn</span><span>Pandas</span><span>Random Forest</span><span>SVM</span>
+          </div>
+        </div>
+
+        <!-- NYC Airbnb -->
+        <div class="project-card reveal-up" style="--delay:.2s" data-color="orange">
+          <div class="card-glow"></div>
+          <div class="card-top">
+            <div class="card-icon orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <div class="card-links">
+              <a href="https://github.com/mah9ah" target="_blank" rel="noopener" class="card-link" title="GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                GitHub
+              </a>
+            </div>
+          </div>
+          <h3 class="card-title">NYC Airbnb Price Explorer</h3>
+          <p class="card-desc">Interactive data dashboard analyzing 20,000+ NYC Airbnb listings. Enables users to explore pricing trends and make data-driven decisions with real-time filtering.</p>
+          <div class="card-tech">
+            <span>R</span><span>Shiny</span><span>Plotly</span><span>Tableau</span>
+          </div>
+        </div>
+
+        <!-- FoodieFinder -->
+        <div class="project-card reveal-up" style="--delay:.3s" data-color="pink">
+          <div class="card-glow"></div>
+          <div class="card-top">
+            <div class="card-icon pink">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2l1.578 17.824L12 22l7.422-2.176L21 2H3z"/><path d="M12 8v6M9 11h6"/></svg>
+            </div>
+            <div class="card-links">
+              <a href="https://github.com/mah9ah/fullstack-recipe-app" target="_blank" rel="noopener" class="card-link" title="GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                GitHub
+              </a>
+            </div>
+          </div>
+          <h3 class="card-title">FoodieFinder</h3>
+          <p class="card-desc">Cross-platform mobile recipe app with 200+ recipes across 15 categories. Features user auth via Clerk, favorites sync, and engaging UI with Expo animations.</p>
+          <div class="card-tech">
+            <span>React Native</span><span>Expo</span><span>Clerk</span><span>Tailwind CSS</span><span>REST API</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SKILLS ═══ -->
+  <section class="section skills-section" id="skills">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">My toolkit</span>
+        <h2 class="section-title">Technical <span class="grad">Skills</span></h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="skills-grid">
+
+        <div class="skill-group glass-card reveal-up" style="--delay:0s">
+          <div class="skill-group-header">
+            <div class="skill-group-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </div>
+            <h3>Languages</h3>
+          </div>
+          <div class="skill-bars">
+            <div class="skill-bar-item"><span class="skill-name">Python</span><div class="skill-track"><div class="skill-fill" data-pct="90"></div></div><span class="skill-pct">90%</span></div>
+            <div class="skill-bar-item"><span class="skill-name">JavaScript / TypeScript</span><div class="skill-track"><div class="skill-fill" data-pct="88"></div></div><span class="skill-pct">88%</span></div>
+            <div class="skill-bar-item"><span class="skill-name">Java</span><div class="skill-track"><div class="skill-fill" data-pct="82"></div></div><span class="skill-pct">82%</span></div>
+            <div class="skill-bar-item"><span class="skill-name">R</span><div class="skill-track"><div class="skill-fill" data-pct="80"></div></div><span class="skill-pct">80%</span></div>
+            <div class="skill-bar-item"><span class="skill-name">SQL</span><div class="skill-track"><div class="skill-fill" data-pct="78"></div></div><span class="skill-pct">78%</span></div>
+            <div class="skill-bar-item"><span class="skill-name">C++</span><div class="skill-track"><div class="skill-fill" data-pct="72"></div></div><span class="skill-pct">72%</span></div>
+          </div>
+        </div>
+
+        <div class="skill-group glass-card reveal-up" style="--delay:.1s">
+          <div class="skill-group-header">
+            <div class="skill-group-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            </div>
+            <h3>Frameworks &amp; Tools</h3>
+          </div>
+          <div class="tech-tags">
+            <span class="tech-tag">React</span>
+            <span class="tech-tag">React Native</span>
+            <span class="tech-tag">Firebase</span>
+            <span class="tech-tag">Expo</span>
+            <span class="tech-tag">R Shiny</span>
+            <span class="tech-tag">Plotly</span>
+            <span class="tech-tag">Tableau</span>
+            <span class="tech-tag">Power BI</span>
+            <span class="tech-tag">Git / GitHub</span>
+            <span class="tech-tag">Linux</span>
+            <span class="tech-tag">REST APIs</span>
+            <span class="tech-tag">CI/CD</span>
+          </div>
+        </div>
+
+        <div class="skill-group glass-card reveal-up" style="--delay:.2s">
+          <div class="skill-group-header">
+            <div class="skill-group-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            </div>
+            <h3>ML &amp; Data Science</h3>
+          </div>
+          <div class="skill-bars">
+            <div class="skill-bar-item"><span class="skill-name">Machine Learning</span><div class="skill-track"><div class="skill-fill" data-pct="85"></div></div><span class="skill-pct">85%</span></div>
+            <div class="skill-bar-item"><span class="skill-name">Scikit-Learn / Pandas</span><div class="skill-track"><div class="skill-fill" data-pct="88"></div></div><span class="skill-pct">88%</span></div>
+            <div class="skill-bar-item"><span class="skill-name">Data Visualization</span><div class="skill-track"><div class="skill-fill" data-pct="82"></div></div><span class="skill-pct">82%</span></div>
+            <div class="skill-bar-item"><span class="skill-name">Feature Engineering</span><div class="skill-track"><div class="skill-fill" data-pct="80"></div></div><span class="skill-pct">80%</span></div>
+            <div class="skill-bar-item"><span class="skill-name">Statistical Analysis</span><div class="skill-track"><div class="skill-fill" data-pct="78"></div></div><span class="skill-pct">78%</span></div>
+          </div>
+        </div>
+
+        <div class="skill-group glass-card reveal-up" style="--delay:.3s">
+          <div class="skill-group-header">
+            <div class="skill-group-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Certifications</h3>
+          </div>
+          <div class="cert-list">
+            <div class="cert-item">
+              <div class="cert-badge">✓</div>
+              <div>
+                <div class="cert-name">Microsoft Office Specialist</div>
+                <div class="cert-issuer">Microsoft</div>
+              </div>
+            </div>
+            <div class="cert-item">
+              <div class="cert-badge">✓</div>
+              <div>
+                <div class="cert-name">Azure AI Essentials</div>
+                <div class="cert-issuer">Microsoft</div>
+              </div>
+            </div>
+            <div class="cert-item">
+              <div class="cert-badge in-progress">~</div>
+              <div>
+                <div class="cert-name">AWS Cloud Practitioner</div>
+                <div class="cert-issuer">Amazon Web Services &mdash; In Progress</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ EXPERIENCE ═══ -->
+  <section class="section experience-section" id="experience">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Where I've worked</span>
+        <h2 class="section-title">Work <span class="grad">Experience</span></h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-track"></div>
+
+        <div class="timeline-item reveal-up">
+          <div class="timeline-dot"></div>
+          <div class="timeline-card glass-card">
+            <div class="timeline-header">
+              <div>
+                <h3 class="timeline-role">IT Help Desk</h3>
+                <div class="timeline-company">ADAM Center &middot; Sterling, VA</div>
+              </div>
+              <div class="timeline-date">Nov 2023 – Nov 2024</div>
+            </div>
+            <ul class="timeline-bullets">
+              <li>Resolved <strong>50+ technical support tickets weekly</strong> by systematically debugging hardware and software issues, improving system reliability through effective configuration solutions.</li>
+              <li>Maintained <strong>99% system uptime</strong> across 100+ workstations by monitoring performance metrics and executing QA testing to proactively identify and resolve issues.</li>
+              <li>Collaborated with cross-functional teams to implement <strong>automated deployment workflows using CI/CD practices</strong>, reducing manual maintenance time by 30%.</li>
+              <li>Documented troubleshooting steps, system configurations, and recurring issues, communicating technical findings to non-technical stakeholders in clear, actionable terms.</li>
+            </ul>
+            <div class="timeline-tags">
+              <span>CI/CD</span><span>System Administration</span><span>QA Testing</span><span>Documentation</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item timeline-item-edu reveal-up" style="--delay:.15s">
+          <div class="timeline-dot dot-edu"></div>
+          <div class="timeline-card glass-card">
+            <div class="timeline-header">
+              <div>
+                <h3 class="timeline-role">B.A. Computer Science</h3>
+                <div class="timeline-company">University of Virginia &middot; Charlottesville, VA</div>
+              </div>
+              <div class="timeline-date">Expected May 2026</div>
+            </div>
+            <p class="timeline-note">Minor in Data Science &middot; GPA: 3.6 / 4.0</p>
+            <div class="timeline-tags">
+              <span>Algorithms</span><span>AI</span><span>ML</span><span>Database Systems</span><span>Software Dev</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CONTACT ═══ -->
+  <section class="section contact-section" id="contact">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Get in touch</span>
+        <h2 class="section-title">Let's <span class="grad">Connect</span></h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-info reveal-left">
+          <p class="contact-intro">
+            I'm always open to new opportunities, collaborations, or just a great conversation about tech.
+            Whether you have a project in mind or want to connect — drop me a message!
+          </p>
+
+          <div class="contact-links">
+            <a href="mailto:sediq.ghani@gmail.com" class="contact-link-item glass-card">
+              <div class="cl-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </div>
+              <div>
+                <div class="cl-label">Email</div>
+                <div class="cl-value">sediq.ghani@gmail.com</div>
+              </div>
+            </a>
+            <a href="https://linkedin.com/in/sediqghani" target="_blank" rel="noopener" class="contact-link-item glass-card">
+              <div class="cl-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+              </div>
+              <div>
+                <div class="cl-label">LinkedIn</div>
+                <div class="cl-value">linkedin.com/in/sediqghani</div>
+              </div>
+            </a>
+            <a href="https://github.com/mah9ah" target="_blank" rel="noopener" class="contact-link-item glass-card">
+              <div class="cl-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+              </div>
+              <div>
+                <div class="cl-label">GitHub</div>
+                <div class="cl-value">github.com/mah9ah</div>
+              </div>
+            </a>
+            <div class="contact-link-item glass-card">
+              <div class="cl-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 8.17a16 16 0 006.92 6.92l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+              </div>
+              <div>
+                <div class="cl-label">Phone</div>
+                <div class="cl-value">(571) 775-0047</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-form-wrap reveal-right">
+          <form class="contact-form glass-card" id="contact-form" novalidate>
+            <h3 class="form-title">Send a Message</h3>
+
+            <div class="form-group">
+              <input type="text" id="f-name" name="name" required autocomplete="name" placeholder=" " />
+              <label for="f-name">Your Name</label>
+              <div class="field-line"></div>
+            </div>
+
+            <div class="form-group">
+              <input type="email" id="f-email" name="email" required autocomplete="email" placeholder=" " />
+              <label for="f-email">Email Address</label>
+              <div class="field-line"></div>
+            </div>
+
+            <div class="form-group">
+              <input type="text" id="f-subject" name="subject" placeholder=" " />
+              <label for="f-subject">Subject</label>
+              <div class="field-line"></div>
+            </div>
+
+            <div class="form-group">
+              <textarea id="f-message" name="message" rows="5" required placeholder=" "></textarea>
+              <label for="f-message">Message</label>
+              <div class="field-line"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full magnetic" id="submit-btn">
+              <span class="btn-text">Send Message</span>
+              <span class="btn-sending" style="display:none">Sending…</span>
+              <svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+
+            <div class="form-success" id="form-success" style="display:none">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              <p>Message sent! I'll get back to you soon.</p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a href="#hero" class="footer-logo">SG<span class="logo-dot">.</span></a>
+        <p class="footer-copy">Designed &amp; Built by Sediqullah Ghani &copy; 2025</p>
+        <div class="footer-socials">
+          <a href="https://github.com/mah9ah" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          </a>
+          <a href="https://linkedin.com/in/sediqghani" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══ BACK TO TOP ═══ -->
+  <button class="back-to-top" id="back-to-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <!-- ═══ SCRIPTS ═══ -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+  <script type="module" src="js/scene.js"></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
