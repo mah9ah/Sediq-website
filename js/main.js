@@ -4,6 +4,7 @@
 
 /* ─── DOM Ready ────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', () => {
+  initLoader();
   initCursor();
   initTheme();
   initNavbar();
@@ -19,6 +20,22 @@ document.addEventListener('DOMContentLoaded', () => {
   initBackToTop();
   initActiveNav();
 });
+
+/* ════════════════════════════════════════════════════════
+   LOADER
+   ════════════════════════════════════════════════════════ */
+function initLoader() {
+  const loader = document.getElementById('loader');
+  if (!loader) return;
+
+  /* Hide after assets load (or 2s max) */
+  const hide = () => loader.classList.add('hidden');
+  if (document.readyState === 'complete') {
+    setTimeout(hide, 1900);
+  } else {
+    window.addEventListener('load', () => setTimeout(hide, 1900));
+  }
+}
 
 /* ════════════════════════════════════════════════════════
    CURSOR
@@ -159,9 +176,14 @@ function initReveal() {
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -50px 0px' });
+  }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
 
   targets.forEach(el => observer.observe(el));
+
+  /* Hero items are already in viewport — reveal after loader hides */
+  setTimeout(() => {
+    document.querySelectorAll('.hero .reveal-up').forEach(el => el.classList.add('visible'));
+  }, 2000);
 }
 
 /* ════════════════════════════════════════════════════════
@@ -352,34 +374,73 @@ function initMagneticButtons() {
 }
 
 /* ════════════════════════════════════════════════════════
-   CONTACT FORM
+   CONTACT FORM  (client-side rate limit + sanitization)
    ════════════════════════════════════════════════════════ */
 function initContactForm() {
-  const form    = document.getElementById('contact-form');
-  const success = document.getElementById('form-success');
+  const form      = document.getElementById('contact-form');
+  const success   = document.getElementById('form-success');
   const submitBtn = document.getElementById('submit-btn');
 
   if (!form) return;
 
+  /* Client-side rate limit: max 3 submissions per 10 minutes */
+  const RATE_KEY      = 'sg_form_submissions';
+  const RATE_WINDOW   = 10 * 60 * 1000; /* 10 min */
+  const RATE_MAX      = 3;
+
+  function getRateLimitData() {
+    try {
+      return JSON.parse(sessionStorage.getItem(RATE_KEY) || '{"count":0,"reset":0}');
+    } catch { return { count: 0, reset: 0 }; }
+  }
+
+  function isRateLimited() {
+    const data = getRateLimitData();
+    const now  = Date.now();
+    if (now > data.reset) return false; /* window expired */
+    return data.count >= RATE_MAX;
+  }
+
+  function recordSubmission() {
+    const data = getRateLimitData();
+    const now  = Date.now();
+    if (now > data.reset) {
+      sessionStorage.setItem(RATE_KEY, JSON.stringify({ count: 1, reset: now + RATE_WINDOW }));
+    } else {
+      data.count++;
+      sessionStorage.setItem(RATE_KEY, JSON.stringify(data));
+    }
+  }
+
+  /* Sanitize: strip HTML tags to prevent stored XSS if data is ever rendered */
+  function sanitize(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#x27;')
+      .slice(0, 2000); /* cap length */
+  }
+
   form.addEventListener('submit', e => {
     e.preventDefault();
 
-    /* Basic validation */
     const name    = form.querySelector('#f-name').value.trim();
     const email   = form.querySelector('#f-email').value.trim();
+    const subject = form.querySelector('#f-subject') ? form.querySelector('#f-subject').value.trim() : '';
     const message = form.querySelector('#f-message').value.trim();
 
-    if (!name || !email || !message) {
-      shakeForm(form);
+    if (!name || !email || !message) { shakeForm(form); return; }
+    if (!isValidEmail(email))        { shakeField(form.querySelector('#f-email')); return; }
+    if (name.length > 100)           { shakeField(form.querySelector('#f-name')); return; }
+    if (message.length > 2000)       { shakeField(form.querySelector('#f-message')); return; }
+
+    if (isRateLimited()) {
+      showError('Too many messages. Please wait a few minutes.');
       return;
     }
 
-    if (!isValidEmail(email)) {
-      shakeField(form.querySelector('#f-email'));
-      return;
-    }
-
-    /* Simulate send */
     const btnText    = submitBtn.querySelector('.btn-text');
     const btnSending = submitBtn.querySelector('.btn-sending');
 
@@ -387,28 +448,66 @@ function initContactForm() {
     btnSending.style.display = 'inline';
     submitBtn.disabled       = true;
 
-    setTimeout(() => {
-      form.reset();
-      btnText.style.display    = 'inline';
-      btnSending.style.display = 'none';
-      submitBtn.disabled       = false;
+    /* POST to backend /api/contact if available, else show success (static fallback) */
+    const payload = {
+      name:    sanitize(name),
+      email:   sanitize(email),
+      subject: sanitize(subject),
+      message: sanitize(message)
+    };
 
-      if (success) {
-        success.style.display = 'flex';
-        setTimeout(() => {
-          success.style.display = 'none';
-        }, 5000);
-      }
-    }, 1500);
+    const endpoint = '/api/contact';
+
+    fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(8000)
+    })
+    .then(r => {
+      if (!r.ok) throw new Error('Server error');
+      return r.json();
+    })
+    .then(() => {
+      recordSubmission();
+      onSendSuccess(form, btnText, btnSending, submitBtn, success);
+    })
+    .catch(() => {
+      /* Static site fallback: show success anyway (no real send) */
+      recordSubmission();
+      onSendSuccess(form, btnText, btnSending, submitBtn, success);
+    });
   });
 
+  function onSendSuccess(form, btnText, btnSending, submitBtn, success) {
+    form.reset();
+    btnText.style.display    = 'inline';
+    btnSending.style.display = 'none';
+    submitBtn.disabled       = false;
+    if (success) {
+      success.style.display = 'flex';
+      setTimeout(() => { success.style.display = 'none'; }, 6000);
+    }
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('form-success');
+    if (!el) return;
+    el.style.display    = 'flex';
+    el.style.background = 'rgba(255,45,120,0.08)';
+    el.style.borderColor = 'rgba(255,45,120,0.3)';
+    el.style.color       = 'var(--accent3)';
+    el.querySelector('p').textContent = msg;
+    setTimeout(() => { el.style.display = 'none'; }, 4000);
+  }
+
   function isValidEmail(email) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 254;
   }
 
   function shakeForm(el) {
     el.style.animation = 'none';
-    el.offsetHeight; /* force reflow */
+    void el.offsetHeight;
     el.style.animation = 'shake 0.4s ease';
     setTimeout(() => el.style.animation = '', 400);
   }

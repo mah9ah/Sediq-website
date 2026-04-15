@@ -1,415 +1,559 @@
 /* ═══════════════════════════════════════════════════════
-   THREE.JS 3D HERO SCENE — Sediqullah Ghani Portfolio
+   THREE.JS — Robot Coding at Desk  (performance edition)
+   Sediqullah Ghani Portfolio
    ═══════════════════════════════════════════════════════ */
 
 import * as THREE from 'three';
+import { EffectComposer }  from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass }      from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass }      from 'three/addons/postprocessing/OutputPass.js';
+
+/* ── Convenience: add a box mesh to a group ────────────── */
+function box(w, h, d, mat, parent, px=0, py=0, pz=0, rx=0, ry=0, rz=0) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(px, py, pz);
+  m.rotation.set(rx, ry, rz);
+  parent.add(m);
+  return m;
+}
+function cyl(rt, rb, h, seg, mat, parent, px=0, py=0, pz=0) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+  m.position.set(px, py, pz);
+  parent.add(m);
+  return m;
+}
+
+/* ── Materials ──────────────────────────────────────────── */
+const M = {
+  /* Dark steel body */
+  body:   () => new THREE.MeshPhongMaterial({ color: 0x0b1625, emissive: 0x000408, shininess: 80 }),
+  panel:  () => new THREE.MeshPhongMaterial({ color: 0x0f2035, emissive: 0x010a14, shininess: 120 }),
+  joint:  () => new THREE.MeshPhongMaterial({ color: 0x081018, emissive: 0x000306, shininess: 60  }),
+  /* Glow accents — only used on a handful of tiny meshes */
+  glow:  (c, o=0.95) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o }),
+  glowAdd: (c, o=0.12) => new THREE.MeshBasicMaterial({
+    color: c, transparent: true, opacity: o,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide
+  }),
+};
 
 class HeroScene {
   constructor() {
     this.canvas = document.getElementById('three-canvas');
     if (!this.canvas) return;
 
-    this.mouse       = new THREE.Vector2(0, 0);
-    this.targetMouse = new THREE.Vector2(0, 0);
+    this.mouse       = new THREE.Vector2();
+    this.targetMouse = new THREE.Vector2();
     this.clock       = new THREE.Clock();
     this.isMobile    = window.innerWidth < 768;
+    this.scrollY     = 0;
+    this.lineProgress = 0;
 
     this.setupRenderer();
     this.setupScene();
     this.setupCamera();
     this.setupLights();
-    this.buildAvatar();
+    this.buildDesk();
+    this.buildRobot();
+    this.buildMonitor();
     this.buildParticles();
-    this.buildFloatingShapes();
-    this.buildConnectionLines();
+    this.setupPostProcessing();
     this.addListeners();
     this.animate();
   }
 
-  /* ─── Renderer ──────────────────────────────────────── */
+  /* ─── Renderer ────────────────────────────────────────── */
   setupRenderer() {
     this.renderer = new THREE.WebGLRenderer({
-      canvas:    this.canvas,
-      alpha:     true,
-      antialias: !this.isMobile
+      canvas: this.canvas, alpha: true,
+      antialias: !this.isMobile,
+      powerPreference: 'high-performance'
     });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1.5 : 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.setClearColor(0x000000, 0);
+    this.renderer.shadowMap.enabled = false;   /* off for perf */
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.0;
   }
 
-  /* ─── Scene ─────────────────────────────────────────── */
-  setupScene() {
-    this.scene = new THREE.Scene();
-  }
+  setupScene()  { this.scene = new THREE.Scene(); }
 
-  /* ─── Camera ────────────────────────────────────────── */
+  /* Camera: sits left-centre, looks toward the right where robot is */
   setupCamera() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    this.camera = new THREE.PerspectiveCamera(60, w / h, 0.1, 1000);
-    this.camera.position.set(0, 0, 7);
+    const w = window.innerWidth, h = window.innerHeight;
+    this.camera = new THREE.PerspectiveCamera(50, w / h, 0.1, 200);
+    /* On desktop: camera slightly left, looks right at robot */
+    this.camera.position.set(-1, 1.0, 10);
+    this.camera.lookAt(2.5, 0.3, 0);
   }
 
-  /* ─── Lights ────────────────────────────────────────── */
+  /* ─── Lights ──────────────────────────────────────────── */
   setupLights() {
-    const ambient = new THREE.AmbientLight(0x111133, 2);
-    this.scene.add(ambient);
+    this.scene.add(new THREE.AmbientLight(0x0a1020, 5));
 
-    this.light1 = new THREE.PointLight(0x00d4ff, 4, 20);
-    this.light1.position.set(4, 3, 4);
-    this.scene.add(this.light1);
+    /* Key light — top left, blue-cyan */
+    this.keyLight = new THREE.PointLight(0x00c8ff, 6, 22);
+    this.keyLight.position.set(-1, 4, 5);
+    this.scene.add(this.keyLight);
 
-    this.light2 = new THREE.PointLight(0xbf5fff, 3, 20);
-    this.light2.position.set(-4, -3, 4);
-    this.scene.add(this.light2);
+    /* Fill — purple right */
+    this.fillLight = new THREE.PointLight(0x9933ff, 4, 18);
+    this.fillLight.position.set(6, 1, 3);
+    this.scene.add(this.fillLight);
 
-    this.light3 = new THREE.PointLight(0xff2d78, 2, 15);
-    this.light3.position.set(0, 5, -2);
-    this.scene.add(this.light3);
+    /* Screen glow */
+    this.screenLight = new THREE.PointLight(0x00ffaa, 3, 7);
+    this.screenLight.position.set(2.8, 1.0, 1.5);
+    this.scene.add(this.screenLight);
   }
 
-  /* ─── Avatar ────────────────────────────────────────── */
-  buildAvatar() {
-    this.avatarGroup = new THREE.Group();
+  /* ─── DESK ────────────────────────────────────────────── */
+  buildDesk() {
+    const g = new THREE.Group();
+    const bMat  = M.body();
+    const pMat  = M.panel();
+    const glowC = M.glow(0x00d4ff, 0.7);
 
-    /* --- Outer wireframe icosahedron --- */
-    const outerGeo = new THREE.IcosahedronGeometry(1.6, 1);
-    const outerMat = new THREE.MeshBasicMaterial({
-      color:       0x00d4ff,
-      wireframe:   true,
-      transparent: true,
-      opacity:     0.35
-    });
-    this.outerMesh = new THREE.Mesh(outerGeo, outerMat);
-    this.avatarGroup.add(this.outerMesh);
+    /* Surface */
+    box(4.0, 0.07, 1.5, pMat, g,  2.2, -0.44,  -0.05);
 
-    /* --- Solid inner icosahedron with phong shading --- */
-    const midGeo = new THREE.IcosahedronGeometry(1.0, 1);
-    const midMat = new THREE.MeshPhongMaterial({
-      color:       0x7b2fff,
-      emissive:    0x220066,
-      shininess:   120,
-      transparent: true,
-      opacity:     0.85,
-      flatShading: true
-    });
-    this.midMesh = new THREE.Mesh(midGeo, midMat);
-    this.avatarGroup.add(this.midMesh);
+    /* Glowing front edge strip */
+    box(4.0, 0.008, 0.008, glowC, g,  2.2, -0.40,  0.72);
 
-    /* --- Glowing core sphere --- */
-    const coreGeo = new THREE.SphereGeometry(0.42, 32, 32);
-    const coreMat = new THREE.MeshBasicMaterial({
-      color:       0xff2d78,
-      transparent: true,
-      opacity:     0.9
-    });
-    this.coreMesh = new THREE.Mesh(coreGeo, coreMat);
-    this.avatarGroup.add(this.coreMesh);
+    /* Legs */
+    [[0.4,-0.68],[4.0,-0.68],[0.4,-0.88],[4.0,-0.88]].forEach(([x,z]) =>
+      box(0.07, 1.55, 0.07, bMat, g, x, -1.18, z)
+    );
 
-    /* --- Outer glow sphere (additive blending) --- */
-    const glowGeo = new THREE.SphereGeometry(0.7, 16, 16);
-    const glowMat = new THREE.MeshBasicMaterial({
-      color:       0xff2d78,
-      transparent: true,
-      opacity:     0.12,
-      blending:    THREE.AdditiveBlending,
-      side:        THREE.BackSide
-    });
-    const glowMesh = new THREE.Mesh(glowGeo, glowMat);
-    this.avatarGroup.add(glowMesh);
+    /* Keyboard — single flat slab + glow rim */
+    box(1.15, 0.025, 0.42, pMat,  g,  2.2, -0.39, 0.24);
+    box(1.15, 0.003, 0.42, glowC, g,  2.2, -0.375, 0.24);
 
-    /* --- Orbital torus rings --- */
-    this.rings = [];
-    const ringDefs = [
-      { r: 2.2, tube: 0.015, color: 0x00d4ff, rx: Math.PI / 2, rz: 0,               speed: 0.005 },
-      { r: 2.5, tube: 0.012, color: 0xbf5fff, rx: Math.PI / 4, rz: Math.PI / 3,     speed: -0.007 },
-      { r: 2.8, tube: 0.01,  color: 0xff2d78, rx: Math.PI / 6, rz: Math.PI * 0.666, speed: 0.004 }
-    ];
+    /* Mouse */
+    box(0.17, 0.035, 0.25, pMat,  g, 3.15, -0.39, 0.2);
+    box(0.17, 0.003, 0.025, glowC, g, 3.15, -0.375, 0.07);
 
-    ringDefs.forEach(def => {
-      const geo = new THREE.TorusGeometry(def.r, def.tube, 16, 160);
-      const mat = new THREE.MeshBasicMaterial({
-        color:       def.color,
-        transparent: true,
-        opacity:     0.65
-      });
-      const torus = new THREE.Mesh(geo, mat);
-      torus.rotation.x = def.rx;
-      torus.rotation.z = def.rz;
-      torus.userData.speed = def.speed;
-      this.rings.push(torus);
-      this.avatarGroup.add(torus);
-    });
+    /* Monitor stand */
+    box(0.1, 0.5, 0.1,  bMat, g, 2.2, -0.16, -0.62);
+    box(0.45, 0.04, 0.28, bMat, g, 2.2, -0.40, -0.68);
 
-    /* --- Position avatar to right side on desktop --- */
-    this.avatarGroup.position.x = this.isMobile ? 0 : 2.8;
-    this.avatarGroup.position.y = 0;
-    this.scene.add(this.avatarGroup);
+    /* Mug */
+    const mugG = new THREE.Group();
+    mugG.position.set(3.6, -0.35, -0.1);
+    cyl(0.09, 0.08, 0.22, 12, M.panel(), mugG);
+    /* mug top rim glow */
+    const mugRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.088, 0.006, 6, 24),
+      M.glow(0x00d4ff, 0.5)
+    );
+    mugRim.rotation.x = Math.PI / 2;
+    mugRim.position.y = 0.112;
+    mugG.add(mugRim);
+    g.add(mugG);
+
+    this.scene.add(g);
   }
 
-  /* ─── Particles ─────────────────────────────────────── */
+  /* ─── ROBOT ───────────────────────────────────────────── */
+  buildRobot() {
+    this.robot = new THREE.Group();
+
+    const B  = M.body();
+    const P  = M.panel();
+    const J  = M.joint();
+    const CY = M.glow(0x00d4ff, 0.9);   /* cyan accent */
+    const PU = M.glow(0xbf5fff, 0.85);  /* purple accent */
+    const PK = M.glow(0xff3377, 0.9);   /* pink core */
+
+    /* ── TORSO ── */
+    const torso = new THREE.Group();
+    box(1.0, 1.2, 0.64, B, torso);
+    /* side trims */
+    box(0.055, 1.0, 0.58, P, torso, -0.55, 0, 0);
+    box(0.055, 1.0, 0.58, P, torso,  0.55, 0, 0);
+    /* chest panel */
+    box(0.68, 0.52, 0.035, P, torso, 0, 0.06, 0.33);
+    /* 3 horizontal glow lines on chest */
+    [0.14, 0.02, -0.1].forEach(y =>
+      box(0.52, 0.008, 0.008, M.glow(0x00d4ff, 0.65), torso, 0, y, 0.35)
+    );
+    /* reactor core */
+    this.reactor = new THREE.Mesh(new THREE.OctahedronGeometry(0.1, 0), PK);
+    this.reactor.position.set(0, -0.14, 0.35);
+    torso.add(this.reactor);
+    /* reactor halo */
+    const reactorHalo = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 10, 10),
+      M.glowAdd(0xff3377, 0.14)
+    );
+    this.reactor.add(reactorHalo);
+
+    this.robot.add(torso);
+
+    /* ── NECK ── */
+    const neck = new THREE.Group();
+    neck.position.set(0, 0.70, 0);
+    cyl(0.12, 0.16, 0.26, 10, J, neck);
+    /* neck glow ring */
+    const nRing = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.014, 8, 32), CY);
+    nRing.rotation.x = Math.PI / 2;
+    nRing.position.y = 0;
+    neck.add(nRing);
+    this.robot.add(neck);
+
+    /* ── HEAD ── */
+    this.head = new THREE.Group();
+    this.head.position.set(0, 1.12, 0);
+
+    /* main head box */
+    box(0.80, 0.70, 0.64, B, this.head);
+    /* top plate */
+    box(0.76, 0.055, 0.58, P, this.head, 0, 0.378, 0);
+    /* ear plates */
+    box(0.07, 0.44, 0.50, P, this.head, -0.44, 0, 0);
+    box(0.07, 0.44, 0.50, P, this.head,  0.44, 0, 0);
+
+    /* visor slit */
+    this.visor = box(0.70, 0.14, 0.03, M.glow(0x00d4ff, 0.92), this.head, 0, 0.05, 0.335);
+    /* visor halo */
+    const visorHalo = new THREE.Mesh(
+      new THREE.BoxGeometry(0.76, 0.20, 0.08),
+      M.glowAdd(0x00d4ff, 0.1)
+    );
+    this.visor.add(visorHalo);
+    /* two eye segments */
+    this.eyeL = box(0.22, 0.08, 0.008, M.glow(0xffffff, 0.95), this.head, -0.18, 0.05, 0.352);
+    this.eyeR = box(0.22, 0.08, 0.008, M.glow(0xffffff, 0.95), this.head,  0.18, 0.05, 0.352);
+
+    /* mouth grill lines */
+    [-0.17,-0.125,-0.08,-0.035].forEach(y =>
+      box(0.46, 0.018, 0.018, M.glow(0x00d4ff, 0.2), this.head, 0, y, 0.33)
+    );
+
+    /* antenna */
+    const ant = new THREE.Group();
+    ant.position.set(0.14, 0.41, 0);
+    cyl(0.01, 0.01, 0.28, 6, J, ant, 0, 0.14, 0);
+    this.antTip = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), PU);
+    this.antTip.position.set(0, 0.34, 0);
+    ant.add(this.antTip);
+    this.head.add(ant);
+
+    this.robot.add(this.head);
+
+    /* ── SHOULDER JOINTS ── */
+    const shL = new THREE.Mesh(new THREE.SphereGeometry(0.155, 12, 12), J);
+    shL.position.set(-0.635, 0.42, 0);
+    const shR = new THREE.Mesh(new THREE.SphereGeometry(0.155, 12, 12), J);
+    shR.position.set( 0.635, 0.42, 0);
+    this.robot.add(shL, shR);
+
+    /* ── ARMS — pre-posed for typing ── */
+    this.armL = this.buildArm('L', -0.80, 0.42);
+    this.armR = this.buildArm('R',  0.80, 0.42);
+
+    /* ── WAIST ── */
+    box(1.05, 0.13, 0.62, J, this.robot, 0, -0.70, 0);
+    box(0.78, 0.006, 0.006, M.glow(0x00d4ff, 0.3), this.robot, 0, -0.66, 0.32);
+
+    /* ── CHAIR (simplified) ── */
+    const chair = new THREE.Group();
+    box(1.25, 0.09, 1.15, B, chair, 0, -1.00, 0.28);   /* seat */
+    box(1.15, 0.95, 0.09, B, chair, 0, -0.47, -0.24);  /* back */
+    box(1.0,  0.006, 0.006, M.glow(0xbf5fff, 0.45), chair, 0, -0.04, -0.29); /* back glow */
+    [[0.5,0.38],[0.5,-0.3],[-0.5,0.38],[-0.5,-0.3]].forEach(([x,z]) =>
+      cyl(0.038, 0.038, 0.58, 7, J, chair, x, -1.37, z)
+    );
+    this.robot.add(chair);
+
+    /* Position: RIGHT side of screen, facing monitor */
+    this.robot.position.set(2.1, 0.0, 0.5);
+    this.robot.rotation.y = -0.3;
+    this.scene.add(this.robot);
+  }
+
+  buildArm(side, x, y) {
+    const isL = side === 'L';
+    const B = M.body(), J = M.joint();
+
+    /* Upper arm group anchored at shoulder */
+    const upper = new THREE.Group();
+    upper.position.set(x, y, 0);
+    upper.rotation.z = isL ?  0.42 : -0.42;
+    upper.rotation.x = 0.52;
+
+    box(0.19, 0.62, 0.19, B, upper, 0, -0.31, 0);
+
+    /* elbow */
+    const elbow = new THREE.Group();
+    elbow.position.set(0, -0.62, 0);
+    const eSph = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), J);
+    elbow.add(eSph);
+
+    /* forearm */
+    this[`forearm${side}`] = new THREE.Group();
+    this[`forearm${side}`].rotation.x = 0.38;
+    box(0.165, 0.56, 0.165, B, this[`forearm${side}`], 0, -0.28, 0);
+
+    /* hand */
+    const hand = new THREE.Group();
+    hand.position.set(0, -0.56, 0);
+    box(0.22, 0.07, 0.18, B, hand);
+    /* 4 finger nubs */
+    [-0.075,-0.025,0.025,0.075].forEach(fx =>
+      box(0.036, 0.055, 0.055, J, hand, fx, -0.06, 0.08)
+    );
+    this[`forearm${side}`].add(hand);
+    elbow.add(this[`forearm${side}`]);
+    upper.add(elbow);
+    this.robot.add(upper);
+    return upper;
+  }
+
+  /* ─── MONITOR ─────────────────────────────────────────── */
+  buildMonitor() {
+    this.monGroup = new THREE.Group();
+
+    const B = M.body(), P = M.panel();
+
+    /* Bezel */
+    box(1.85, 1.25, 0.075, B, this.monGroup, 0, 0, 0);
+    /* Screen back */
+    box(1.72, 1.12, 0.02,  P, this.monGroup, 0, 0, 0.04);
+    /* Screen surface */
+    const screenBG = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.66, 1.06),
+      new THREE.MeshBasicMaterial({ color: 0x000d12 })
+    );
+    screenBG.position.set(0, 0, 0.052);
+    this.monGroup.add(screenBG);
+
+    /* Status bar */
+    box(1.66, 0.038, 0.001, new THREE.MeshBasicMaterial({ color: 0x001c14 }), this.monGroup, 0, 0.528, 0.053);
+    /* Traffic dots */
+    [[0xff5f57,-0.72],[0xfebc2e,-0.685],[0x28c940,-0.65]].forEach(([c,ex]) => {
+      const dot = new THREE.Mesh(new THREE.CircleGeometry(0.011, 8), M.glow(c, 0.9));
+      dot.position.set(ex, 0.528, 0.054);
+      this.monGroup.add(dot);
+    });
+
+    /* ── Code lines ── */
+    this.codeLines = [];
+    const palette  = [0x00ff88, 0x00d4ff, 0xbf5fff, 0xff8c00, 0x00ffcc];
+    const widths   = [0.55,0.38,0.62,0.44,0.30,0.58,0.42,0.35,0.60,0.28,0.50,0.45,0.22];
+    const indents  = [0,0.04,0.08,0.08,0.12,0.04,0,0.04,0.08,0.12,0.04,0,0];
+
+    widths.forEach((w, i) => {
+      const color   = palette[i % palette.length];
+      const indent  = indents[i] - 0.78;
+      const yPos    = 0.46 - i * 0.073;
+
+      /* dim track */
+      const track = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, 0.016),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.07 })
+      );
+      track.position.set(indent + w/2, yPos, 0.054);
+      this.monGroup.add(track);
+
+      /* bright fill — grows via scale.x */
+      const fill = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, 0.016),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending })
+      );
+      fill.position.set(indent + w/2, yPos, 0.055);
+      fill.scale.x = 0;
+      fill.userData = { maxW: w, indent, yPos };
+      this.monGroup.add(fill);
+      this.codeLines.push(fill);
+    });
+
+    /* cursor */
+    this.cursor3d = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.011, 0.048),
+      new THREE.MeshBasicMaterial({ color: 0x00ff88, transparent: true, opacity: 1, blending: THREE.AdditiveBlending })
+    );
+    this.cursor3d.position.set(-0.78, 0.46, 0.056);
+    this.monGroup.add(this.cursor3d);
+
+    /* Thin border glow */
+    const borderGlow = new THREE.Mesh(
+      new THREE.BoxGeometry(1.87, 1.27, 0.005),
+      M.glowAdd(0x00ffcc, 0.06)
+    );
+    borderGlow.position.z = -0.04;
+    this.monGroup.add(borderGlow);
+
+    /* Position above desk behind robot */
+    this.monGroup.position.set(2.2, 0.52, -0.65);
+    this.scene.add(this.monGroup);
+  }
+
+  /* ─── PARTICLES (minimal — just ambience) ─────────────── */
   buildParticles() {
-    const count = this.isMobile ? 800 : 2200;
+    const count = this.isMobile ? 150 : 350;
     const pos   = new Float32Array(count * 3);
     const col   = new Float32Array(count * 3);
-    const sizes = new Float32Array(count);
-
-    const palette = [
-      new THREE.Color(0x00d4ff),
-      new THREE.Color(0xbf5fff),
-      new THREE.Color(0xff2d78),
-      new THREE.Color(0xffffff)
-    ];
+    const colors = [new THREE.Color(0x00d4ff), new THREE.Color(0xbf5fff), new THREE.Color(0x00ff88)];
 
     for (let i = 0; i < count; i++) {
-      /* Spherical distribution */
-      const r     = 4 + Math.random() * 8;
-      const theta = Math.random() * Math.PI * 2;
-      const phi   = Math.acos(2 * Math.random() - 1);
-
-      pos[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
-      pos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 12;
-
-      const c = palette[Math.floor(Math.random() * palette.length)];
-      col[i * 3]     = c.r;
-      col[i * 3 + 1] = c.g;
-      col[i * 3 + 2] = c.b;
-
-      sizes[i] = Math.random() * 2.5 + 0.5;
+      pos[i*3]   = -2 + Math.random() * 10;
+      pos[i*3+1] = -3 + Math.random() * 6;
+      pos[i*3+2] = -4 + Math.random() * 4;
+      const c    = colors[i % colors.length];
+      col[i*3] = c.r; col[i*3+1] = c.g; col[i*3+2] = c.b;
     }
 
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setAttribute('color',    new THREE.BufferAttribute(col, 3));
-
-    const mat = new THREE.PointsMaterial({
-      size:         0.06,
-      vertexColors: true,
-      transparent:  true,
-      opacity:      0.75,
-      sizeAttenuation: true,
-      blending:     THREE.AdditiveBlending,
-      depthWrite:   false
-    });
-
-    this.particles = new THREE.Points(geo, mat);
+    this.particles = new THREE.Points(geo, new THREE.PointsMaterial({
+      size: 0.04, vertexColors: true, transparent: true, opacity: 0.55,
+      blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
+    }));
     this.scene.add(this.particles);
   }
 
-  /* ─── Floating Geometric Shapes ─────────────────────── */
-  buildFloatingShapes() {
-    const geoTypes = [
-      new THREE.TetrahedronGeometry(0.18),
-      new THREE.OctahedronGeometry(0.15),
-      new THREE.BoxGeometry(0.22, 0.22, 0.22),
-      new THREE.IcosahedronGeometry(0.14, 0)
-    ];
+  /* ─── POST PROCESSING ─────────────────────────────────── */
+  setupPostProcessing() {
+    /* Bloom only on desktop with good GPU */
+    const highEnd = !this.isMobile && window.devicePixelRatio >= 1;
+    if (!highEnd) { this.composer = null; return; }
 
-    const colors = [0x00d4ff, 0xbf5fff, 0xff2d78, 0x00ff88];
-    this.floaters = [];
-
-    const count = this.isMobile ? 8 : 18;
-    for (let i = 0; i < count; i++) {
-      const geo = geoTypes[i % geoTypes.length];
-      const mat = new THREE.MeshBasicMaterial({
-        color:       colors[i % colors.length],
-        wireframe:   true,
-        transparent: true,
-        opacity:     Math.random() * 0.5 + 0.3
-      });
-
-      const mesh = new THREE.Mesh(geo, mat);
-      const range = this.isMobile ? 8 : 12;
-      mesh.position.set(
-        (Math.random() - 0.5) * range,
-        (Math.random() - 0.5) * 7,
-        -2 + (Math.random() - 0.5) * 4
-      );
-      mesh.userData = {
-        rx:     (Math.random() - 0.5) * 0.015,
-        ry:     (Math.random() - 0.5) * 0.015,
-        floatA: Math.random() * 0.6 + 0.2,
-        floatS: Math.random() * 0.5 + 0.3,
-        floatO: Math.random() * Math.PI * 2,
-        baseY:  mesh.position.y
-      };
-
-      this.floaters.push(mesh);
-      this.scene.add(mesh);
-    }
+    const w = window.innerWidth, h = window.innerHeight;
+    this.composer = new EffectComposer(this.renderer);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    /* Mild bloom — enough to make glows pop without killing perf */
+    this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), 0.9, 0.5, 0.3));
+    this.composer.addPass(new OutputPass());
   }
 
-  /* ─── Connection Lines (dynamic) ────────────────────── */
-  buildConnectionLines() {
-    const mat = new THREE.LineBasicMaterial({
-      color:       0x00d4ff,
-      transparent: true,
-      opacity:     0.12,
-      blending:    THREE.AdditiveBlending,
-      depthWrite:  false
-    });
-
-    this.lineGroup = new THREE.Group();
-    this.linesMesh = [];
-
-    /* 6 lines connecting avatar to nearby floaters */
-    for (let i = 0; i < 6; i++) {
-      const geo  = new THREE.BufferGeometry();
-      const verts = new Float32Array(6); // 2 points × 3 coords
-      geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
-      const line = new THREE.Line(geo, mat.clone());
-      this.linesMesh.push(line);
-      this.lineGroup.add(line);
-    }
-
-    this.scene.add(this.lineGroup);
-  }
-
-  /* ─── Event Listeners ───────────────────────────────── */
+  /* ─── LISTENERS ───────────────────────────────────────── */
   addListeners() {
-    window.addEventListener('mousemove', e => {
-      this.targetMouse.x = (e.clientX / window.innerWidth)  *  2 - 1;
-      this.targetMouse.y = (e.clientY / window.innerHeight) * -2 + 1;
-    });
-
+    const upd = (x, y) => {
+      this.targetMouse.x = (x / window.innerWidth)  *  2 - 1;
+      this.targetMouse.y = (y / window.innerHeight) * -2 + 1;
+    };
+    window.addEventListener('mousemove', e => upd(e.clientX, e.clientY));
+    window.addEventListener('touchmove', e => { const t=e.touches[0]; upd(t.clientX,t.clientY); }, { passive: true });
+    window.addEventListener('scroll', () => { this.scrollY = window.scrollY; }, { passive: true });
     window.addEventListener('resize', () => {
       this.isMobile = window.innerWidth < 768;
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(window.innerWidth, window.innerHeight);
+      if (this.composer) this.composer.setSize(window.innerWidth, window.innerHeight);
+    });
+    document.addEventListener('themeChanged', e => {
+      this.keyLight.color.set(e.detail.isDark ? 0x00c8ff : 0x0055cc);
+    });
+  }
 
-      /* Reposition avatar */
-      if (this.avatarGroup) {
-        this.avatarGroup.position.x = this.isMobile ? 0 : 2.8;
+  /* ─── CODE LINE ANIMATION ─────────────────────────────── */
+  tickCodeLines(dt) {
+    this.lineProgress += dt * 0.28;  /* ~0.28 lines/sec */
+    const total = this.codeLines.length;
+    const idx   = Math.floor(this.lineProgress) % total;
+    const frac  = this.lineProgress % 1;
+
+    this.codeLines.forEach((line, i) => {
+      if (i === idx) {
+        line.scale.x = frac;
+      } else {
+        const target = (i < idx || this.lineProgress >= total) ? 1 : 0;
+        line.scale.x += (target - line.scale.x) * 0.1;
       }
     });
 
-    /* Touch parallax */
-    window.addEventListener('touchmove', e => {
-      const t = e.touches[0];
-      this.targetMouse.x = (t.clientX / window.innerWidth)  *  2 - 1;
-      this.targetMouse.y = (t.clientY / window.innerHeight) * -2 + 1;
-    }, { passive: true });
+    /* cursor follows tip of current line */
+    if (this.cursor3d) {
+      const d = this.codeLines[idx].userData;
+      this.cursor3d.position.x = d.indent + d.maxW * frac - 0.002;
+      this.cursor3d.position.y = d.yPos;
+    }
 
-    /* Theme change → recolor */
-    document.addEventListener('themeChanged', e => {
-      this.applyTheme(e.detail.isDark);
-    });
+    /* reset when done */
+    if (this.lineProgress >= total + 0.6) {
+      this.lineProgress = 0;
+      this.codeLines.forEach(l => l.scale.x = 0);
+    }
   }
 
-  /* ─── Theme Colors ──────────────────────────────────── */
-  applyTheme(isDark) {
-    const cyan   = isDark ? 0x00d4ff : 0x0066cc;
-    const purple = isDark ? 0xbf5fff : 0x7722cc;
-
-    if (this.outerMesh) this.outerMesh.material.color.set(cyan);
-    if (this.light1)    this.light1.color.set(cyan);
-    if (this.light2)    this.light2.color.set(purple);
-
-    this.rings.forEach((r, i) => {
-      if (i === 0) r.material.color.set(cyan);
-      if (i === 1) r.material.color.set(purple);
-    });
-  }
-
-  /* ─── Update Connection Lines ───────────────────────── */
-  updateLines(t) {
-    const ap = this.avatarGroup.position;
-    let fi = 0;
-
-    this.linesMesh.forEach((line, li) => {
-      if (fi >= this.floaters.length) return;
-      const fp = this.floaters[fi].position;
-      fi = (fi + 1) % this.floaters.length;
-
-      const pos = line.geometry.attributes.position;
-      pos.setXYZ(0, ap.x, ap.y, ap.z + 3);
-      pos.setXYZ(1, fp.x, fp.y, fp.z);
-      pos.needsUpdate = true;
-
-      /* Pulse opacity */
-      line.material.opacity = 0.06 + 0.1 * Math.abs(Math.sin(t * 0.4 + li));
-    });
-  }
-
-  /* ─── Main Animation Loop ───────────────────────────── */
+  /* ─── MAIN LOOP ───────────────────────────────────────── */
   animate() {
     requestAnimationFrame(() => this.animate());
+    const t  = this.clock.getElapsedTime();
+    const dt = Math.min(this.clock.getDelta(), 0.05);  /* cap dt */
 
-    const t = this.clock.getElapsedTime();
+    /* Smooth mouse */
+    this.mouse.x += (this.targetMouse.x - this.mouse.x) * 0.06;
+    this.mouse.y += (this.targetMouse.y - this.mouse.y) * 0.06;
 
-    /* Smooth mouse tracking */
-    this.mouse.x += (this.targetMouse.x - this.mouse.x) * 0.04;
-    this.mouse.y += (this.targetMouse.y - this.mouse.y) * 0.04;
+    /* ── Robot bob + mouse reaction ── */
+    this.robot.position.y    = Math.sin(t * 0.5) * 0.04;
+    this.robot.rotation.y    = -0.3 + this.mouse.x * 0.06;
 
-    /* ── Avatar group ── */
-    const baseX = this.isMobile ? 0 : 2.8;
-    this.avatarGroup.position.x = baseX + this.mouse.x * 0.3;
-    this.avatarGroup.position.y = Math.sin(t * 0.4) * 0.35 + this.mouse.y * 0.2;
-    this.avatarGroup.rotation.y = t * 0.18 + this.mouse.x * 0.4;
-    this.avatarGroup.rotation.x = this.mouse.y * 0.25;
-
-    /* Outer wireframe */
-    if (this.outerMesh) {
-      this.outerMesh.rotation.x += 0.003;
-      this.outerMesh.rotation.z += 0.002;
-      this.outerMesh.material.opacity = 0.28 + 0.12 * Math.sin(t * 0.7);
+    /* ── Head tracks mouse (limited) ── */
+    if (this.head) {
+      this.head.rotation.y = -0.32 + this.mouse.x * 0.15 + Math.sin(t * 0.4) * 0.07;
+      this.head.rotation.x =  0.04 + this.mouse.y * -0.1;
     }
 
-    /* Mid solid — counter rotate */
-    if (this.midMesh) {
-      this.midMesh.rotation.x -= 0.004;
-      this.midMesh.rotation.y -= 0.006;
+    /* ── Typing arm animation ── */
+    const typeCycle = t * 5.5;
+    if (this.forearmL) this.forearmL.rotation.x = 0.38 + 0.045 * Math.sin(typeCycle);
+    if (this.forearmR) this.forearmR.rotation.x = 0.38 + 0.045 * Math.cos(typeCycle + 1.1);
+
+    /* ── Glow pulses ── */
+    if (this.visor)   this.visor.material.opacity   = 0.78 + 0.18 * Math.abs(Math.sin(t * 1.4));
+    if (this.eyeL)    this.eyeL.material.opacity    = 0.82 + 0.18 * Math.sin(t * 2.8);
+    if (this.eyeR)    this.eyeR.material.opacity    = 0.82 + 0.18 * Math.cos(t * 2.8);
+    if (this.antTip) {
+      const ap = 0.8 + 0.2 * Math.abs(Math.sin(t * 2.2));
+      this.antTip.material.opacity = ap;
+      this.antTip.scale.setScalar(0.85 + 0.3 * Math.abs(Math.sin(t * 2.2)));
+    }
+    if (this.reactor) {
+      this.reactor.rotation.x += 0.03;
+      this.reactor.rotation.y += 0.04;
+      const rs = 1 + 0.35 * Math.abs(Math.sin(t * 3.2));
+      this.reactor.scale.setScalar(rs);
     }
 
-    /* Core pulsate */
-    if (this.coreMesh) {
-      const pulse = 0.38 + 0.08 * Math.sin(t * 2.5);
-      this.coreMesh.scale.setScalar(pulse / 0.42);
-    }
+    /* cursor blink */
+    if (this.cursor3d) this.cursor3d.material.opacity = Math.sin(t * 6) > 0 ? 1 : 0;
 
-    /* Rings orbit */
-    this.rings.forEach(ring => {
-      ring.rotation.y += ring.userData.speed;
-      ring.rotation.x += ring.userData.speed * 0.3;
-    });
+    /* ── Code line typing ── */
+    this.tickCodeLines(dt || 0.016);
 
-    /* Lights pulse */
-    if (this.light1) {
-      this.light1.intensity = 3.5 + 1.5 * Math.sin(t * 1.2);
-      this.light1.position.x = 4 * Math.cos(t * 0.3);
-      this.light1.position.z = 4 * Math.sin(t * 0.3);
-    }
-    if (this.light2) {
-      this.light2.intensity = 2.5 + 1.0 * Math.cos(t * 0.9);
-    }
+    /* ── Screen / key light pulse ── */
+    if (this.screenLight) this.screenLight.intensity = 2.5 + 1 * Math.sin(t * 1.8);
+    if (this.keyLight)    this.keyLight.intensity    = 5   + 2 * Math.sin(t * 0.6);
 
-    /* ── Particles ── */
+    /* ── Particles drift up ── */
     if (this.particles) {
-      this.particles.rotation.y = t * 0.015;
-      this.particles.rotation.x = t * 0.007 + this.mouse.y * 0.1;
+      const arr = this.particles.geometry.attributes.position.array;
+      for (let i = 1; i < arr.length; i += 3) {
+        arr[i] += 0.0015;
+        if (arr[i] > 3) arr[i] = -3;
+      }
+      this.particles.geometry.attributes.position.needsUpdate = true;
     }
 
-    /* ── Floating shapes ── */
-    this.floaters.forEach(f => {
-      f.rotation.x += f.userData.rx;
-      f.rotation.y += f.userData.ry;
-      f.position.y  = f.userData.baseY + Math.sin(t * f.userData.floatS + f.userData.floatO) * f.userData.floatA;
-    });
+    /* ── Camera follows mouse gently ── */
+    const sr = Math.min(this.scrollY / 600, 1);
+    this.camera.position.x += (-1 + this.mouse.x * 0.2 - this.camera.position.x) * 0.025;
+    this.camera.position.y += (1.0 + this.mouse.y * 0.15 - this.camera.position.y) * 0.025;
+    this.camera.position.z  = 10 - sr * 2.5;
+    this.camera.lookAt(2.5, 0.3 - sr * 0.4, 0);
 
-    /* ── Connection lines ── */
-    this.updateLines(t);
-
-    /* ── Camera subtle drift ── */
-    this.camera.position.x += (this.mouse.x * 0.5 - this.camera.position.x) * 0.02;
-    this.camera.position.y += (this.mouse.y * 0.3 - this.camera.position.y) * 0.02;
-
-    this.renderer.render(this.scene, this.camera);
+    /* ── Render ── */
+    if (this.composer) this.composer.render();
+    else this.renderer.render(this.scene, this.camera);
   }
 }
 
-/* ── Init ──────────────────────────────────────────────── */
 const heroScene = new HeroScene();
 window.__heroScene = heroScene;
